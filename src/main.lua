@@ -136,13 +136,19 @@ end
 function love.keypressed(key)
     if key == "escape" then
         love.event.quit(0)
-    elseif key == "space" and background.autoStart and player.mode == 0 then
+    elseif key == "space" and player.mode == 0 then
+        if background.autoStart then
             background.autoStart = false
             background.startTimer = 156
             background.addPrint("Reboot aborted!")
             background.addPrint("---------------")
             player.visible = false
             background.input = true
+        elseif background.input then
+            background.printText = background.printText .. " "
+            background.cmdCurrent = background.printText
+            background.cmdQueueNum = 0
+        end
     elseif key == "backspace" and player.mode == 0 and background.input then
         background.printText = background.printText:sub(1,
                 #background.printText - 1
@@ -218,7 +224,7 @@ function Reset()
 end
 
 function love.textinput(text)
-    if player.mode == 0 and background.input then
+    if player.mode == 0 and background.input and text ~= " " then
         background.printText = background.printText .. text
         background.cmdCurrent = background.printText
         background.cmdQueueNum = 0
